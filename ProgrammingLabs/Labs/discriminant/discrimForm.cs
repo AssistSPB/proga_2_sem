@@ -117,7 +117,7 @@ namespace ProgrammingLabs.Labs.discriminant {
             return number;
         }
 
-        private static string Format(double x) => x.ToString("G12", CultureInfo.CurrentCulture);
+        private static string Format(double x) => x.ToString("G6", CultureInfo.CurrentCulture);
 
         private void Calculate() {
             try {

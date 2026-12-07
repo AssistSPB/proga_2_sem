@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using ProgrammingLabs.Labs.Dichotomy;
 using ProgrammingLabs.Labs.discriminant;
 using ProgrammingLabs.Labs.GoldenSection;
+using ProgrammingLabs.Labs.Integral;
 using ProgrammingLabs.Labs.Newton;
 using ProgrammingLabs.Labs.Sortix;
 
@@ -30,18 +31,22 @@ namespace ProgrammingLabs.MainMenu
             KeyDown += (_, e) =>
             {
                 if (e.KeyCode == Keys.D1 || e.KeyCode == Keys.NumPad1) Open(() => new SortixForm());
-                if (e.KeyCode == Keys.D2 || e.KeyCode == Keys.NumPad2) Open(() => new DichotomyForm());
-                if (e.KeyCode == Keys.D3 || e.KeyCode == Keys.NumPad3) Open(() => new GoldenSectionForm());
-                if (e.KeyCode == Keys.D4 || e.KeyCode == Keys.NumPad4) Open(() => new NewtonForm());
-                if (e.KeyCode == Keys.D5 || e.KeyCode == Keys.NumPad5) Open(() => new discrimForm());
-                if (e.KeyCode == Keys.Escape) Close();
+                else if (e.KeyCode == Keys.D2 || e.KeyCode == Keys.NumPad2) Open(() => new DichotomyForm());
+                else if (e.KeyCode == Keys.D3 || e.KeyCode == Keys.NumPad3) Open(() => new GoldenSectionForm());
+                else if (e.KeyCode == Keys.D4 || e.KeyCode == Keys.NumPad4) Open(() => new NewtonForm());
+                else if (e.KeyCode == Keys.D5 || e.KeyCode == Keys.NumPad5) Open(() => new discrimForm());
+                else if (e.KeyCode == Keys.D6 || e.KeyCode == Keys.NumPad6) Open(() => new IntegralForm());
+                else if (e.KeyCode == Keys.Escape) Close();
             };
             BuildInterface();
         }
 
         private static Label Label(string text, Font font, Color color) => new Label
         {
-            Text = text, Font = font, ForeColor = color, Dock = DockStyle.Fill,
+            Text = text,
+            Font = font,
+            ForeColor = color,
+            Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleLeft
         };
 
@@ -49,10 +54,15 @@ namespace ProgrammingLabs.MainMenu
         {
             var button = new Button
             {
-                Text = text, Dock = DockStyle.Fill, FlatStyle = FlatStyle.Flat,
-                BackColor = PanelColor, ForeColor = TextColor, Cursor = Cursors.Hand,
+                Text = text,
+                Dock = DockStyle.Fill,
+                FlatStyle = FlatStyle.Flat,
+                BackColor = PanelColor,
+                ForeColor = TextColor,
+                Cursor = Cursors.Hand,
                 TextAlign = ContentAlignment.MiddleLeft,
-                Font = new Font("Tahoma", 11F), Padding = new Padding(15, 0, 0, 0)
+                Font = new Font("Tahoma", 11F),
+                Padding = new Padding(15, 0, 0, 0)
             };
             button.FlatAppearance.BorderSize = 1;
             button.FlatAppearance.BorderColor = Border;
@@ -65,8 +75,11 @@ namespace ProgrammingLabs.MainMenu
         {
             var outer = new TableLayoutPanel
             {
-                Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4,
-                Padding = new Padding(12), BackColor = Bg
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 4,
+                Padding = new Padding(12),
+                BackColor = Bg
             };
             outer.RowStyles.Add(new RowStyle(SizeType.Absolute, 33));
             outer.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -77,10 +90,15 @@ namespace ProgrammingLabs.MainMenu
             title.BackColor = Color.FromArgb(83, 91, 70);
             outer.Controls.Add(title, 0, 0);
 
+            // 1 заголовок + 6 лабораторных работ + свободная растягиваемая строка.
             var list = new TableLayoutPanel
             {
-                Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 7,
-                BackColor = PanelColor, Padding = new Padding(15), Margin = new Padding(0, 8, 0, 8)
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 8,
+                BackColor = PanelColor,
+                Padding = new Padding(15),
+                Margin = new Padding(0, 8, 0, 8)
             };
             list.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
             list.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
@@ -88,27 +106,41 @@ namespace ProgrammingLabs.MainMenu
             list.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
             list.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
             list.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
+            list.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
             list.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
             list.Controls.Add(Label("Выберите программу", new Font("Tahoma", 10), Accent), 0, 0);
             list.Controls.Add(Button("1    Sortix", () => Open(() => new SortixForm())), 0, 1);
             list.Controls.Add(Button("2    Dichotomy", () => Open(() => new DichotomyForm())), 0, 2);
             list.Controls.Add(Button("3    Golden Section", () => Open(() => new GoldenSectionForm())), 0, 3);
             list.Controls.Add(Button("4    Newton", () => Open(() => new NewtonForm())), 0, 4);
             list.Controls.Add(Button("5    Discriminant / Vieta", () => Open(() => new discrimForm())), 0, 5);
+            list.Controls.Add(Button("6    Integral — определённый интеграл", () => Open(() => new IntegralForm())), 0, 6);
             outer.Controls.Add(list, 0, 1);
 
             var close = Button("Закрыть", Close);
             close.Margin = new Padding(0, 2, 0, 2);
             outer.Controls.Add(close, 0, 2);
-            outer.Controls.Add(Label("  1 / 2 / 3 / 4 / 5 — открыть     Esc — выход", new Font("Tahoma", 8), Accent), 0, 3);
+            outer.Controls.Add(Label("  1 / 2 / 3 / 4 / 5 / 6 — открыть     Esc — выход", new Font("Tahoma", 8), Accent), 0, 3);
             Controls.Add(outer);
         }
 
         private void Open(Func<Form> create)
         {
             Hide();
-            try { using (var window = create()) window.ShowDialog(); }
-            finally { if (!IsDisposed) { Show(); Activate(); } }
+            try
+            {
+                using (var window = create())
+                    window.ShowDialog();
+            }
+            finally
+            {
+                if (!IsDisposed)
+                {
+                    Show();
+                    Activate();
+                }
+            }
         }
     }
 }

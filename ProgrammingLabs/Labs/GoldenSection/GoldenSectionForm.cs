@@ -21,12 +21,15 @@ namespace ProgrammingLabs.Labs.GoldenSection
         private readonly TextBox bBox = new TextBox();
         private readonly TextBox precisionBox = new TextBox();
         private readonly TextBox resultBox = new TextBox();
+        private readonly RadioButton minMode = new RadioButton();
+        private readonly RadioButton maxMode = new RadioButton();
+        private readonly Label resultTitle = Caption("Минимум", 10, true);
         private readonly PlotPanel plot = new PlotPanel();
         private const int Samples = 1000;
         private readonly double[] graphY = new double[Samples + 1];
         private readonly bool[] graphValid = new bool[Samples + 1];
         private ExpressionParser? function;
-        private double start, end, minimumX, minimumY, minGraphY, maxGraphY;
+        private double start, end, extremumX, extremumY, minGraphY, maxGraphY;
 
         public GoldenSectionForm()
         {
@@ -67,7 +70,7 @@ namespace ProgrammingLabs.Labs.GoldenSection
                 Padding = new Padding(10), BackColor = Background
             };
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 100));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 126));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
             var header = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2,
@@ -91,13 +94,14 @@ namespace ProgrammingLabs.Labs.GoldenSection
 
             var inputs = new TableLayoutPanel
             {
-                Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 3,
+                Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 4,
                 Padding = new Padding(12, 7, 12, 5), BackColor = Surface,
                 Margin = new Padding(0, 0, 0, 7)
             };
             foreach (float percent in new[] { 42f, 19f, 19f, 20f })
                 inputs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, percent));
             inputs.RowStyles.Add(new RowStyle(SizeType.Absolute, 21));
+            inputs.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
             inputs.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
             inputs.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             var boxes = new[] { formulaBox, aBox, bBox, precisionBox };
@@ -110,8 +114,27 @@ namespace ProgrammingLabs.Labs.GoldenSection
                 boxes[i].Margin = new Padding(0, 0, 8, 0);
                 inputs.Controls.Add(boxes[i], i, 1);
             }
-            var hint = Caption("Минимум на [a; b]    •    x^2, sin(x), cos(x), sqrt(x), ln(x), abs(x)", 8);
-            inputs.Controls.Add(hint, 0, 2);
+            var modes = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, WrapContents = false,
+                FlowDirection = FlowDirection.LeftToRight,
+                Margin = Padding.Empty, Padding = Padding.Empty
+            };
+            var modeCaption = Caption("РЕЖИМ", 8, true);
+            modeCaption.Dock = DockStyle.None;
+            modeCaption.Width = 74;
+            modeCaption.Height = 27;
+            modes.Controls.Add(modeCaption);
+            SetupMode(minMode, "Минимум", true);
+            SetupMode(maxMode, "Максимум", false);
+            modes.Controls.Add(minMode);
+            modes.Controls.Add(maxMode);
+            minMode.CheckedChanged += (_, _) => UpdateMode();
+            maxMode.CheckedChanged += (_, _) => UpdateMode();
+            inputs.Controls.Add(modes, 0, 2);
+            inputs.SetColumnSpan(modes, 4);
+            var hint = Caption("x^2, sin(x), cos(x), sqrt(x), ln(x), abs(x)", 8);
+            inputs.Controls.Add(hint, 0, 3);
             inputs.SetColumnSpan(hint, 4);
             layout.Controls.Add(inputs, 0, 1);
 
@@ -130,7 +153,6 @@ namespace ProgrammingLabs.Labs.GoldenSection
             graphPanel.Controls.Add(graphTitle);
 
             var resultPanel = new Panel { Dock = DockStyle.Fill, BackColor = Surface, Padding = new Padding(10) };
-            var resultTitle = Caption("Минимум", 10, true);
             resultTitle.Dock = DockStyle.Top;
             resultTitle.Height = 28;
             resultBox.Dock = DockStyle.Fill;
@@ -148,7 +170,41 @@ namespace ProgrammingLabs.Labs.GoldenSection
             content.Controls.Add(resultPanel, 1, 0);
             layout.Controls.Add(content, 0, 2);
             Controls.Add(layout);
+            UpdateMode();
             ResumeLayout(false);
+        }
+
+        private static void SetupMode(RadioButton button, string text, bool selected)
+        {
+            button.Text = text;
+            button.Appearance = Appearance.Button;
+            button.AutoSize = false;
+            button.Size = new Size(116, 27);
+            button.Margin = new Padding(0, 0, 7, 0);
+            button.TextAlign = ContentAlignment.MiddleCenter;
+            button.FlatStyle = FlatStyle.Flat;
+            button.FlatAppearance.BorderSize = 1;
+            button.FlatAppearance.BorderColor = GridColor;
+            button.FlatAppearance.CheckedBackColor = Accent;
+            button.FlatAppearance.MouseOverBackColor = Surface;
+            button.Font = new Font("Tahoma", 9F);
+            button.ForeColor = Foreground;
+            button.BackColor = Background;
+            button.Checked = selected;
+            button.Cursor = Cursors.Hand;
+        }
+
+        private void UpdateMode()
+        {
+            if (!minMode.Checked && !maxMode.Checked) return;
+            minMode.BackColor = minMode.Checked ? Accent : Background;
+            minMode.ForeColor = minMode.Checked ? Background : Foreground;
+            maxMode.BackColor = maxMode.Checked ? Accent : Background;
+            maxMode.ForeColor = maxMode.Checked ? Background : Foreground;
+            resultTitle.Text = minMode.Checked ? "Минимум" : "Максимум";
+            function = null;
+            resultBox.Text = "Нет расчёта";
+            plot.Invalidate();
         }
 
         private void Clear()
@@ -200,7 +256,7 @@ namespace ProgrammingLabs.Labs.GoldenSection
                 while (right - left > epsilon && iterations < 2048)
                 {
                     double previous = right - left;
-                    if (y1 <= y2)
+                    if (minMode.Checked ? y1 <= y2 : y1 >= y2)
                     {
                         right = x2;
                         x2 = x1;
@@ -224,17 +280,14 @@ namespace ProgrammingLabs.Labs.GoldenSection
 
                 double x = left + (right - left) / 2;
                 double y = f.Calculate(x);
-                int decimals = epsilon >= 1 ? 0 :
-                    (int)Math.Min(12, Math.Max(0, Math.Ceiling(-Math.Log10(epsilon))));
-
                 function = f;
                 start = a;
                 end = b;
-                minimumX = x;
-                minimumY = y;
+                extremumX = x;
+                extremumY = y;
                 PrepareGraph();
                 resultBox.Text =
-                    $"x min ≈ {x.ToString("F" + decimals, CultureInfo.CurrentCulture)}\r\n" +
+                    $"x {(minMode.Checked ? "min" : "max")} ≈ {x.ToString("R", CultureInfo.CurrentCulture)}\r\n" +
                     $"f(x)  ≈ {y.ToString("G12", CultureInfo.CurrentCulture)}\r\n\r\n" +
                     $"Итераций: {iterations}\r\n" +
                     $"[a; b] после поиска:\r\n" +
@@ -273,8 +326,8 @@ namespace ProgrammingLabs.Labs.GoldenSection
             values.Sort();
             minGraphY = values[Math.Min(values.Count - 1, values.Count / 50)];
             maxGraphY = values[Math.Min(values.Count - 1, values.Count - 1 - values.Count / 50)];
-            minGraphY = Math.Min(minGraphY, minimumY);
-            maxGraphY = Math.Max(maxGraphY, minimumY);
+            minGraphY = Math.Min(minGraphY, extremumY);
+            maxGraphY = Math.Max(maxGraphY, extremumY);
             double span = maxGraphY - minGraphY;
             if (span <= 1e-12 || double.IsInfinity(span)) span = 1;
             minGraphY -= span * 0.1;
@@ -333,8 +386,8 @@ namespace ProgrammingLabs.Labs.GoldenSection
                     float px1 = r.Left + r.Width * i / (float)Samples;
                     g.DrawLine(curve, px0, py0, px1, py1);
                 }
-                float mx = r.Left + (float)((minimumX - start) / (end - start) * r.Width);
-                float my = r.Bottom - (float)((minimumY - minGraphY) / ySpan * r.Height);
+                float mx = r.Left + (float)((extremumX - start) / (end - start) * r.Width);
+                float my = r.Bottom - (float)((extremumY - minGraphY) / ySpan * r.Height);
                 g.DrawLine(marker, mx, r.Top, mx, r.Bottom);
                 using var dotBrush = new SolidBrush(Marker);
                 g.FillEllipse(dotBrush, mx - 5, my - 5, 10, 10);
