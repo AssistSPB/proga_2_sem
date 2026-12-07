@@ -199,7 +199,8 @@ namespace ProgrammingLabs.Labs.Integral
                 check.FlatStyle = FlatStyle.Flat;
             }
 
-            lblInputHint.Text = "Функции: sin, cos, tan, sqrt, abs, ln, log, exp; константы pi и e; операции + - * / ^ и скобки.";
+            lblInputHint.Text = "Функции: sin, cos, tan, sqrt, abs, ln, log, exp; константы pi и e; операции + - * / ^ и скобки. " +
+                "Режим N: авто или фиксированный.";
             lblInputHint.Dock = DockStyle.Fill;
             lblInputHint.TextAlign = ContentAlignment.MiddleLeft;
             lblInputHint.ForeColor = Accent;

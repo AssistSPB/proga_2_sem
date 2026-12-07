@@ -9,7 +9,6 @@ namespace ProgrammingLabs.Labs.Integral
 {
     public partial class IntegralForm : Form
     {
-        // Единая палитра, как в остальных лабораторных работах проекта.
         private static readonly Color Background = Color.FromArgb(49, 53, 39);
         private static readonly Color Surface = Color.FromArgb(60, 65, 48);
         private static readonly Color Foreground = Color.FromArgb(215, 215, 190);
