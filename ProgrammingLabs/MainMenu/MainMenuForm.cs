@@ -7,6 +7,7 @@ using ProgrammingLabs.Labs.GoldenSection;
 using ProgrammingLabs.Labs.Integral;
 using ProgrammingLabs.Labs.LeastSquares;
 using ProgrammingLabs.Labs.Newton;
+using ProgrammingLabs.Labs.SLAE;
 using ProgrammingLabs.Labs.Sortix;
 
 namespace ProgrammingLabs.MainMenu
@@ -24,8 +25,8 @@ namespace ProgrammingLabs.MainMenu
             InitializeComponent();
             Text = "Programming Labs";
             StartPosition = FormStartPosition.CenterScreen;
-            MinimumSize = new Size(470, 586);
-            Size = new Size(640, 640);
+            MinimumSize = new Size(470, 640);
+            Size = new Size(660, 700);
             BackColor = Bg;
             Font = new Font("Tahoma", 10F);
             KeyPreview = true;
@@ -38,6 +39,7 @@ namespace ProgrammingLabs.MainMenu
                 else if (e.KeyCode == Keys.D5 || e.KeyCode == Keys.NumPad5) Open(() => new discrimForm());
                 else if (e.KeyCode == Keys.D6 || e.KeyCode == Keys.NumPad6) Open(() => new IntegralForm());
                 else if (e.KeyCode == Keys.D7 || e.KeyCode == Keys.NumPad7) Open(() => new LeastSquaresForm());
+                else if (e.KeyCode == Keys.D8 || e.KeyCode == Keys.NumPad8) Open(() => new SlaeForm());
                 else if (e.KeyCode == Keys.Escape) Close();
             };
             BuildInterface();
@@ -96,12 +98,13 @@ namespace ProgrammingLabs.MainMenu
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 9,
+                RowCount = 10,
                 BackColor = PanelColor,
                 Padding = new Padding(15),
                 Margin = new Padding(0, 8, 0, 8)
             };
             list.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+            list.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
             list.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
             list.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
             list.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
@@ -119,12 +122,13 @@ namespace ProgrammingLabs.MainMenu
             list.Controls.Add(Button("5    Discriminant / Vieta", () => Open(() => new discrimForm())), 0, 5);
             list.Controls.Add(Button("6    Integral — определённый интеграл", () => Open(() => new IntegralForm())), 0, 6);
             list.Controls.Add(Button("7    Least Squares — метод наименьших квадратов", () => Open(() => new LeastSquaresForm())), 0, 7);
+            list.Controls.Add(Button("8    SLAE — решение СЛАУ", () => Open(() => new SlaeForm())), 0, 8);
             outer.Controls.Add(list, 0, 1);
 
             var close = Button("Закрыть", Close);
             close.Margin = new Padding(0, 2, 0, 2);
             outer.Controls.Add(close, 0, 2);
-            outer.Controls.Add(Label("  1 / 2 / 3 / 4 / 5 / 6 / 7 — открыть     Esc — выход", new Font("Tahoma", 8), Accent), 0, 3);
+            outer.Controls.Add(Label("  1–8 — открыть     Esc — выход", new Font("Tahoma", 8), Accent), 0, 3);
             Controls.Add(outer);
         }
 
