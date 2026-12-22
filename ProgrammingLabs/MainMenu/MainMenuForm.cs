@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using ProgrammingLabs.Labs.CoordinateDescent;
 using ProgrammingLabs.Labs.Dichotomy;
 using ProgrammingLabs.Labs.discriminant;
 using ProgrammingLabs.Labs.GoldenSection;
@@ -25,8 +26,8 @@ namespace ProgrammingLabs.MainMenu
             InitializeComponent();
             Text = "Programming Labs";
             StartPosition = FormStartPosition.CenterScreen;
-            MinimumSize = new Size(470, 640);
-            Size = new Size(660, 700);
+            MinimumSize = new Size(470, 696);
+            Size = new Size(680, 756);
             BackColor = Bg;
             Font = new Font("Tahoma", 10F);
             KeyPreview = true;
@@ -40,6 +41,7 @@ namespace ProgrammingLabs.MainMenu
                 else if (e.KeyCode == Keys.D6 || e.KeyCode == Keys.NumPad6) Open(() => new IntegralForm());
                 else if (e.KeyCode == Keys.D7 || e.KeyCode == Keys.NumPad7) Open(() => new LeastSquaresForm());
                 else if (e.KeyCode == Keys.D8 || e.KeyCode == Keys.NumPad8) Open(() => new SlaeForm());
+                else if (e.KeyCode == Keys.D9 || e.KeyCode == Keys.NumPad9) Open(() => new CoordinateDescentForm());
                 else if (e.KeyCode == Keys.Escape) Close();
             };
             BuildInterface();
@@ -90,7 +92,7 @@ namespace ProgrammingLabs.MainMenu
             outer.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
             outer.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
 
-            var title = Label(" Console    /    Programming Labs", new Font("Tahoma", 11, FontStyle.Bold), TextColor);
+            var title = Label("Buldlabel", new Font("Tahoma", 11, FontStyle.Bold), TextColor);
             title.BackColor = Color.FromArgb(83, 91, 70);
             outer.Controls.Add(title, 0, 0);
 
@@ -98,7 +100,7 @@ namespace ProgrammingLabs.MainMenu
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 10,
+                RowCount = 11,
                 BackColor = PanelColor,
                 Padding = new Padding(15),
                 Margin = new Padding(0, 8, 0, 8)
@@ -112,23 +114,25 @@ namespace ProgrammingLabs.MainMenu
             list.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
             list.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
             list.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
+            list.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
             list.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
             list.Controls.Add(Label("Выберите программу", new Font("Tahoma", 10), Accent), 0, 0);
-            list.Controls.Add(Button("1    Sortix", () => Open(() => new SortixForm())), 0, 1);
-            list.Controls.Add(Button("2    Dichotomy", () => Open(() => new DichotomyForm())), 0, 2);
-            list.Controls.Add(Button("3    Golden Section", () => Open(() => new GoldenSectionForm())), 0, 3);
-            list.Controls.Add(Button("4    Newton", () => Open(() => new NewtonForm())), 0, 4);
-            list.Controls.Add(Button("5    Discriminant / Vieta", () => Open(() => new discrimForm())), 0, 5);
-            list.Controls.Add(Button("6    Integral — определённый интеграл", () => Open(() => new IntegralForm())), 0, 6);
-            list.Controls.Add(Button("7    Least Squares — метод наименьших квадратов", () => Open(() => new LeastSquaresForm())), 0, 7);
-            list.Controls.Add(Button("8    SLAE — решение СЛАУ", () => Open(() => new SlaeForm())), 0, 8);
+            list.Controls.Add(Button("1    Олимпиадные сортировки", () => Open(() => new SortixForm())), 0, 1);
+            list.Controls.Add(Button("2    Метод дихотомии", () => Open(() => new DichotomyForm())), 0, 2);
+            list.Controls.Add(Button("3    Метод золотого сечения", () => Open(() => new GoldenSectionForm())), 0, 3);
+            list.Controls.Add(Button("4    Метод Ньютона", () => Open(() => new NewtonForm())), 0, 4);
+            list.Controls.Add(Button("5    Контрольная работа - Дискрименант и Виета", () => Open(() => new discrimForm())), 0, 5);
+            list.Controls.Add(Button("6    Вычисление определенного интеграла", () => Open(() => new IntegralForm())), 0, 6);
+            list.Controls.Add(Button("7    Метод наименьших квадратов", () => Open(() => new LeastSquaresForm())), 0, 7);
+            list.Controls.Add(Button("8    Методы решения СЛАУ", () => Open(() => new SlaeForm())), 0, 8);
+            list.Controls.Add(Button("9    Метод покоординатного спуска", () => Open(() => new CoordinateDescentForm())), 0, 9);
             outer.Controls.Add(list, 0, 1);
 
             var close = Button("Закрыть", Close);
             close.Margin = new Padding(0, 2, 0, 2);
             outer.Controls.Add(close, 0, 2);
-            outer.Controls.Add(Label("  1–8 — открыть     Esc — выход", new Font("Tahoma", 8), Accent), 0, 3);
+            outer.Controls.Add(Label("  1–9 — открыть     Esc — выход", new Font("Tahoma", 8), Accent), 0, 3);
             Controls.Add(outer);
         }
 

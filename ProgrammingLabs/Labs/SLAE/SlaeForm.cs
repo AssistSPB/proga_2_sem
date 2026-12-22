@@ -43,7 +43,8 @@ namespace ProgrammingLabs.Labs.SLAE
             ApplyPalette();
             ConfigureGrids();
             SetSize(3);
-            GenerateData();
+            ClearResultValues();
+            lblStatus.Text = "Готово к вводу/генерации.";
         }
 
         private void WireEvents()
@@ -73,7 +74,6 @@ namespace ProgrammingLabs.Labs.SLAE
 
             rootLayout.BackColor = Background;
             topPanel.BackColor = Surface;
-            bottomPanel.BackColor = Surface;
             lblSize.ForeColor = Foreground;
             lblStatus.ForeColor = Accent;
             numSize.BackColor = InputBack;
@@ -160,17 +160,44 @@ namespace ProgrammingLabs.Labs.SLAE
 
         private void GenerateData()
         {
-            int n = (int)numSize.Value;
-            var rnd = new Random();
-            SetSize(n);
-            for (int i = 0; i < n; i++)
+            using (var dialog = new GenerateDialog((int)numSize.Value))
             {
-                for (int j = 0; j < n; j++)
-                    gridMatrix.Rows[i].Cells[j].Value = (rnd.Next(-20, 21)).ToString(CultureInfo.CurrentCulture);
-                gridMatrix.Rows[i].Cells[n].Value = (rnd.Next(-20, 21)).ToString(CultureInfo.CurrentCulture);
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+                int n = dialog.MatrixSize;
+                double min = dialog.MinValue;
+                double max = dialog.MaxValue;
+                bool integers = dialog.IntegersOnly;
+                var rnd = new Random();
+
+                numSize.Value = n;
+                SetSize(n);
+                for (int i = 0; i < n; i++)
+                {
+                    for (int j = 0; j < n; j++)
+                        gridMatrix.Rows[i].Cells[j].Value = FormatGenerated(rnd, min, max, integers);
+                    gridMatrix.Rows[i].Cells[n].Value = FormatGenerated(rnd, min, max, integers);
+                }
+                ClearResultValues();
+                lblStatus.Text = "Сгенерирована матрица " + n + "x" + n +
+                    " (диапазон [" + min.ToString("0.###", CultureInfo.CurrentCulture) +
+                    "; " + max.ToString("0.###", CultureInfo.CurrentCulture) + "]).";
             }
-            ClearResultValues();
-            lblStatus.Text = "Сгенерирована матрица " + n + "x" + n + ".";
+        }
+
+        private static string FormatGenerated(Random rnd, double min, double max, bool integers)
+        {
+            if (integers)
+            {
+                int iMin = (int)Math.Ceiling(min);
+                int iMax = (int)Math.Floor(max);
+                if (iMin > iMax) { iMin = (int)Math.Round(min); iMax = iMin; }
+                int intValue = rnd.Next(iMin, iMax + 1);
+                return intValue.ToString(CultureInfo.CurrentCulture);
+            }
+
+            double doubleValue = min + rnd.NextDouble() * (max - min);
+            return Math.Round(doubleValue, 3).ToString("0.###", CultureInfo.CurrentCulture);
         }
 
         private void ClearAll()
@@ -774,6 +801,135 @@ namespace ProgrammingLabs.Labs.SLAE
                 form.AcceptButton = ok;
                 form.CancelButton = cancel;
                 return form.ShowDialog() == DialogResult.OK ? box.Text : string.Empty;
+            }
+        }
+
+        private sealed class GenerateDialog : Form
+        {
+            private readonly NumericUpDown _size;
+            private readonly NumericUpDown _min;
+            private readonly NumericUpDown _max;
+            private readonly CheckBox _integers;
+
+            public int MatrixSize => (int)_size.Value;
+            public double MinValue => (double)_min.Value;
+            public double MaxValue => (double)_max.Value;
+            public bool IntegersOnly => _integers.Checked;
+
+            public GenerateDialog(int currentSize)
+            {
+                Text = "Генерация СЛАУ";
+                StartPosition = FormStartPosition.CenterParent;
+                FormBorderStyle = FormBorderStyle.FixedDialog;
+                MinimizeBox = false;
+                MaximizeBox = false;
+                ShowInTaskbar = false;
+                ClientSize = new Size(420, 250);
+                BackColor = Background;
+                ForeColor = Foreground;
+                Font = new Font("Tahoma", 9F);
+
+                var layout = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+                    ColumnCount = 2,
+                    RowCount = 6,
+                    Padding = new Padding(14),
+                    BackColor = Background
+                };
+                layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
+                layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
+                for (int i = 0; i < 5; i++) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+                layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+                _size = MakeNum(2, 50, Math.Max(2, Math.Min(50, currentSize)), 0);
+                _min = MakeNum(-100000, 100000, -20, 3);
+                _max = MakeNum(-100000, 100000, 20, 3);
+                _integers = new CheckBox
+                {
+                    Text = "Только целые числа",
+                    Checked = true,
+                    AutoSize = true,
+                    ForeColor = Foreground,
+                    Dock = DockStyle.Fill
+                };
+
+                AddRow(layout, 0, "Размер N:", _size);
+                AddRow(layout, 1, "Минимум:", _min);
+                AddRow(layout, 2, "Максимум:", _max);
+                layout.Controls.Add(_integers, 0, 3);
+                layout.SetColumnSpan(_integers, 2);
+
+                var buttons = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+                    FlowDirection = FlowDirection.RightToLeft,
+                    BackColor = Background,
+                    Margin = new Padding(0, 8, 0, 0)
+                };
+                var ok = MakeButton("Сгенерировать", DialogResult.OK);
+                var cancel = MakeButton("Отмена", DialogResult.Cancel);
+                ok.Click += delegate
+                {
+                    if (_min.Value > _max.Value)
+                    {
+                        MessageBox.Show(this, "Минимум не должен быть больше максимума.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        DialogResult = DialogResult.None;
+                    }
+                };
+                buttons.Controls.Add(ok);
+                buttons.Controls.Add(cancel);
+                layout.Controls.Add(buttons, 0, 5);
+                layout.SetColumnSpan(buttons, 2);
+
+                Controls.Add(layout);
+                AcceptButton = ok;
+                CancelButton = cancel;
+            }
+
+            private static NumericUpDown MakeNum(decimal min, decimal max, decimal value, int decimals)
+            {
+                return new NumericUpDown
+                {
+                    Dock = DockStyle.Fill,
+                    Minimum = min,
+                    Maximum = max,
+                    DecimalPlaces = decimals,
+                    Value = Math.Max(min, Math.Min(max, value)),
+                    BackColor = InputBack,
+                    ForeColor = Foreground,
+                    BorderStyle = BorderStyle.FixedSingle,
+                    Font = new Font("Consolas", 9.5F)
+                };
+            }
+
+            private static void AddRow(TableLayoutPanel layout, int row, string text, Control control)
+            {
+                layout.Controls.Add(new Label
+                {
+                    Text = text,
+                    Dock = DockStyle.Fill,
+                    TextAlign = ContentAlignment.MiddleLeft,
+                    ForeColor = Foreground
+                }, 0, row);
+                layout.Controls.Add(control, 1, row);
+            }
+
+            private static Button MakeButton(string text, DialogResult result)
+            {
+                var button = new Button
+                {
+                    Text = text,
+                    DialogResult = result,
+                    FlatStyle = FlatStyle.Flat,
+                    BackColor = Surface,
+                    ForeColor = Foreground,
+                    Size = new Size(120, 32),
+                    Margin = new Padding(4)
+                };
+                button.FlatAppearance.BorderColor = Border;
+                button.FlatAppearance.MouseOverBackColor = Color.FromArgb(84, 96, 69);
+                return button;
             }
         }
 
